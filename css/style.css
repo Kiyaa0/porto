@@ -29,13 +29,12 @@ html, body {
   background: #000;
   color: var(--p3-white);
   font-family: 'Rubik', sans-serif;
-  user-select: none;
   -webkit-font-smoothing: antialiased;
 }
 
 #root, #main {
   width: 100vw;
-  height: 100vh;
+  height: 100dvh;
   position: relative;
   overflow: hidden;
 }

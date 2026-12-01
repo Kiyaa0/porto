@@ -30,12 +30,12 @@
     if (bgmPlaying) {
       audioBgm.pause();
       bgmPlaying = false;
-      audioToggleBtn.textContent = '🎵 BGM: OFF';
+      audioToggleBtn.textContent = 'BGM: OFF';
     } else {
       audioBgm.volume = 0.5;
       audioBgm.play().then(() => {
         bgmPlaying = true;
-        audioToggleBtn.textContent = '🔊 BGM: ON';
+        audioToggleBtn.textContent = 'BGM: ON';
       }).catch(() => {});
     }
   }
