@@ -6,6 +6,7 @@ interface AbyssWebGLProps {
   theme: ThemeMode;
   orgia: boolean;
   screen: ScreenId;
+  activeMenuIndex: number;
 }
 
 const VERT_SHADER = /* glsl */ `
@@ -115,24 +116,16 @@ const THEME_PALETTES: Record<
     ray: '#82f0ff',
     shard: 0x16cffb,
     shard2: 0x94f4ff
-  },
-  'dark-hour': {
-    deep: '#01120b',
-    mid: '#006e43',
-    accent: '#00b86e',
-    ray: '#6bffbe',
-    shard: 0x2bffa8,
-    shard2: 0xffd60a
   }
 };
 
-export const AbyssWebGL: React.FC<AbyssWebGLProps> = ({ theme, orgia, screen }) => {
+export const AbyssWebGL: React.FC<AbyssWebGLProps> = ({ theme, orgia, screen, activeMenuIndex }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const stateRef = useRef({ theme, orgia, screen });
+  const stateRef = useRef({ theme, orgia, screen, activeMenuIndex });
 
   useEffect(() => {
-    stateRef.current = { theme, orgia, screen };
-  }, [theme, orgia, screen]);
+    stateRef.current = { theme, orgia, screen, activeMenuIndex };
+  }, [theme, orgia, screen, activeMenuIndex]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -295,7 +288,7 @@ export const AbyssWebGL: React.FC<AbyssWebGLProps> = ({ theme, orgia, screen }) 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
-      const { theme: curTheme, orgia: isOrgia, screen: curScreen } = stateRef.current;
+      const { theme: curTheme, orgia: isOrgia, screen: curScreen, activeMenuIndex: menuIdx } = stateRef.current;
       const pal = THEME_PALETTES[curTheme];
 
       uniforms.uTime.value += dt;
@@ -319,10 +312,11 @@ export const AbyssWebGL: React.FC<AbyssWebGLProps> = ({ theme, orgia, screen }) 
       mouseSmooth.lerp(mouseTarget, 0.06);
       uniforms.uMouse.value.copy(mouseSmooth);
 
-      // 3D Camera pans smoothly per screen just like Persona 3 Reload!
-      const camTargetX = curScreen === 'menu' ? mouseSmooth.x * 0.85 : -2.2 + mouseSmooth.x * 0.45;
-      const camTargetY = curScreen === 'menu' ? mouseSmooth.y * 0.55 : 0.6 + mouseSmooth.y * 0.35;
-      const camTargetZ = curScreen === 'menu' ? 14 : 11.8;
+      // 3D Camera pans dynamically per hovered menu item & screen just like Persona 3 Reload!
+      const menuOffset = (menuIdx - 2) * 0.55;
+      const camTargetX = curScreen === 'menu' ? mouseSmooth.x * 0.95 + menuOffset * 0.45 : -2.2 + mouseSmooth.x * 0.45;
+      const camTargetY = curScreen === 'menu' ? mouseSmooth.y * 0.6 - menuOffset * 0.35 : 0.6 + mouseSmooth.y * 0.35;
+      const camTargetZ = curScreen === 'menu' ? 14 - Math.abs(menuOffset) * 0.35 : 11.8;
       camera.position.x += (camTargetX - camera.position.x) * 0.05;
       camera.position.y += (camTargetY - camera.position.y) * 0.05;
       camera.position.z += (camTargetZ - camera.position.z) * 0.05;

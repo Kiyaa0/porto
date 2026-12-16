@@ -51,6 +51,14 @@ export const MainMenu: React.FC<MainMenuProps> = ({
     onSelectChar(next);
   };
 
+  // Dynamic camera framing per menu item (mimics P3R 3D camera shift around character!)
+  const stageShift = {
+    x: (activeMenuIndex - 2) * -14,
+    y: (activeMenuIndex - 2) * -8,
+    scale: 1 + (activeMenuIndex % 2 === 0 ? 0.035 : -0.015),
+    rotate: (activeMenuIndex - 2) * 0.9
+  };
+
   return (
     <main className="p3-menu-root">
       {/* Giant Slanted Kinetic Atlus Watermark */}
@@ -66,7 +74,17 @@ export const MainMenu: React.FC<MainMenuProps> = ({
       </div>
 
       {/* Left/Center-Left: Pure Submerged Official 3-Layer Character Stage (NO BOXES!) */}
-      <div className="p3-char-stage" aria-hidden="true">
+      <motion.div
+        className="p3-char-stage"
+        aria-hidden="true"
+        animate={{
+          x: stageShift.x,
+          y: stageShift.y,
+          scale: stageShift.scale,
+          rotate: stageShift.rotate
+        }}
+        transition={{ type: 'spring', stiffness: 180, damping: 24 }}
+      >
         {/* Diagonal Glass Eye Reflection Shard */}
         <motion.div
           key={`glass-${member.id}`}
@@ -111,27 +129,34 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             />
           </motion.div>
         </AnimatePresence>
-      </div>
+      </motion.div>
 
-      {/* Right-Center: ICONIC ZERO-SLOP PERSONA 3 RELOAD SLANTED COMMAND LIST */}
+      {/* Right-Center: ICONIC DYNAMIC PERSONA 3 RELOAD SLANTED COMMAND LIST */}
       <nav className="p3-command-column" aria-label="Episode Aigis Main Menu">
         {MENU_ITEMS.map((item, idx) => {
           const isActive = idx === activeMenuIndex;
-          const dist = Math.abs(idx - activeMenuIndex);
+          const rel = idx - activeMenuIndex;
+          const dist = Math.abs(rel);
+          const arcX = isActive ? item.offsetX - 38 : item.offsetX + dist * dist * 9;
+          const arcY = isActive ? 0 : rel * 6;
+          const arcRot = isActive ? -1.8 : item.rot + rel * 1.4;
+          const arcScale = isActive ? 1.13 : Math.max(0.86, 1 - dist * 0.055);
 
           return (
             <motion.button
               key={item.id}
               type="button"
               className={`p3-cmd-row ${isActive ? 'is-active' : ''}`}
-              initial={{ opacity: 0, x: 90 }}
+              initial={{ opacity: 0, x: 100 }}
               animate={{
-                opacity: isActive ? 1 : Math.max(0.42, 1 - dist * 0.2),
-                x: isActive ? item.offsetX - 24 : item.offsetX,
-                rotate: isActive ? -1.2 : item.rot,
-                scale: isActive ? 1.09 : 1
+                opacity: isActive ? 1 : Math.max(0.38, 1 - dist * 0.22),
+                x: arcX,
+                y: arcY,
+                rotate: arcRot,
+                scale: arcScale
               }}
-              transition={{ type: 'spring', stiffness: 460, damping: 28 }}
+              whileTap={{ scale: isActive ? 1.05 : 0.96 }}
+              transition={{ type: 'spring', stiffness: 460, damping: 26, mass: 0.85 }}
               onMouseEnter={() => {
                 if (activeMenuIndex !== idx) {
                   p3Audio.playHover();
@@ -150,12 +175,19 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                   <motion.span
                     layoutId="p3CrimsonShard"
                     className="p3-cmd-crimson"
-                    transition={{ type: 'spring', stiffness: 520, damping: 30 }}
+                    transition={{ type: 'spring', stiffness: 520, damping: 28 }}
                   />
                   <motion.span
                     layoutId="p3WhiteBlade"
                     className="p3-cmd-blade"
-                    transition={{ type: 'spring', stiffness: 560, damping: 32 }}
+                    transition={{ type: 'spring', stiffness: 580, damping: 30 }}
+                  />
+                  <motion.span
+                    key={`flash-${item.id}`}
+                    className="p3-cmd-flash"
+                    initial={{ x: '-110%', opacity: 0.95 }}
+                    animate={{ x: '130%', opacity: 0 }}
+                    transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
                   />
                 </>
               )}

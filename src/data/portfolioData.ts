@@ -1,4 +1,4 @@
-export type ThemeMode = 'aigis' | 'abyss' | 'dark-hour';
+export type ThemeMode = 'aigis' | 'abyss';
 export type ScreenId = 'menu' | 'about' | 'skills' | 'projects' | 'resume' | 'socials';
 export type AoaCharacter = 'aigis' | 'metis';
 

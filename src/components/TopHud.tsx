@@ -26,7 +26,6 @@ function getMoonAndDate(theme: ThemeMode, orgia: boolean) {
 
   let period = 'ABYSS OF TIME';
   if (orgia) period = 'ORGIA OVERDRIVE';
-  else if (theme === 'dark-hour') period = 'DARK HOUR';
   else if (theme === 'abyss') {
     if (hrs >= 5 && hrs < 12) period = 'MORNING';
     else if (hrs >= 12 && hrs < 15) period = 'AFTERNOON';
@@ -52,15 +51,14 @@ function getMoonAndDate(theme: ThemeMode, orgia: boolean) {
   else phase = 'CRESCENT';
 
   const shadowOffset = (cycleAge / synodicMonth - 0.5) * 200;
-  const clock = theme === 'dark-hour' ? '00:00' : `${String(hrs).padStart(2, '0')}:${mins}`;
+  const clock = `${String(hrs).padStart(2, '0')}:${mins}`;
 
   return { month, day, weekday, period, clock, phase, daysToFull, shadowOffset };
 }
 
 const THEME_LABELS: Record<ThemeMode, string> = {
   aigis: 'AIGIS DLC',
-  abyss: 'ABYSS',
-  'dark-hour': 'DARK HOUR'
+  abyss: 'ABYSS'
 };
 
 export const TopHud: React.FC<TopHudProps> = ({
@@ -119,7 +117,7 @@ export const TopHud: React.FC<TopHudProps> = ({
           onMouseEnter={() => p3Audio.playHover()}
           role="button"
           tabIndex={0}
-          title="Click to switch theme (Aigis DLC / Abyss / Dark Hour)"
+          title="Click to switch theme (Aigis DLC / Abyss)"
         >
           <div className="p3-cal-left">
             <div className="p3-cal-date">

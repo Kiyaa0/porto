@@ -20,7 +20,7 @@ import {
 } from './components/SubScreens';
 import { TransitionOverlay } from './components/TransitionOverlay';
 
-const THEME_CYCLE: ThemeMode[] = ['aigis', 'abyss', 'dark-hour'];
+const THEME_CYCLE: ThemeMode[] = ['aigis', 'abyss'];
 
 export const App: React.FC = () => {
   const [introOpen, setIntroOpen] = useState(true);
@@ -38,7 +38,7 @@ export const App: React.FC = () => {
 
   // Sync theme & orgia classes onto document body
   useEffect(() => {
-    document.body.classList.remove('theme-aigis', 'theme-abyss', 'theme-dark-hour');
+    document.body.classList.remove('theme-aigis', 'theme-abyss');
     document.body.classList.add(`theme-${theme}`);
   }, [theme]);
 
@@ -202,9 +202,9 @@ export const App: React.FC = () => {
   return (
     <div id="p3-app">
       {/* Real-Time Three.js GLSL Underwater Abyss of Time Shader (Default: Episode Aigis DLC!) */}
-      <AbyssWebGL theme={theme} orgia={orgia} screen={screen} />
+      <AbyssWebGL theme={theme} orgia={orgia} screen={screen} activeMenuIndex={activeMenuIndex} />
 
-      {/* Switchable Base-Game Video Backdrop (ONLY visible in ABYSS / DARK HOUR modes!) */}
+      {/* Switchable Base-Game Video Backdrop (ONLY visible in ABYSS mode!) */}
       {theme !== 'aigis' && (
         <div className="p3-legacy-video-wrap" aria-hidden="true">
           <video
