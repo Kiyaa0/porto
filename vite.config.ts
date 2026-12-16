@@ -17,6 +17,7 @@ function copyAssetsOnBuild() {
 }
 
 export default defineConfig({
+  base: './',
   plugins: [react(), copyAssetsOnBuild()],
   server: {
     port: 5173,

@@ -213,9 +213,9 @@ export const App: React.FC = () => {
             muted
             loop
             playsInline
-            poster="/assets/persona-3-reload-persona.gif"
+            poster={`${import.meta.env.BASE_URL}assets/persona-3-reload-persona.gif`}
           >
-            <source src="/assets/main1.mp4" type="video/mp4" />
+            <source src={`${import.meta.env.BASE_URL}assets/main1.mp4`} type="video/mp4" />
           </video>
         </div>
       )}

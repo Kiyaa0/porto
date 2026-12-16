@@ -2,14 +2,15 @@ export type ThemeMode = 'aigis' | 'abyss';
 export type ScreenId = 'menu' | 'about' | 'skills' | 'projects' | 'resume' | 'socials';
 export type AoaCharacter = 'aigis' | 'metis';
 
+const BASE = import.meta.env.BASE_URL;
 const DIR_STATUS_DLC =
-  '/assets/PC%20_%20Computer%20-%20Persona%203%20Reload%20-%20UI%20-%20Status%20Portraits%20(DLC)/Status%20Portraits%20(DLC)/';
+  `${BASE}assets/PC%20_%20Computer%20-%20Persona%203%20Reload%20-%20UI%20-%20Status%20Portraits%20(DLC)/Status%20Portraits%20(DLC)/`;
 const DIR_STATUS_BASE =
-  '/assets/PC%20_%20Computer%20-%20Persona%203%20Reload%20-%20UI%20-%20Status%20Portraits/';
+  `${BASE}assets/PC%20_%20Computer%20-%20Persona%203%20Reload%20-%20UI%20-%20Status%20Portraits/`;
 const DIR_AOA_DLC =
-  '/assets/PC%20_%20Computer%20-%20Persona%203%20Reload%20-%20Miscellaneous%20-%20All%20Out%20Attack%20Images%20(DLC)/All%20Out%20Attack%20Images%20(DLC)/';
+  `${BASE}assets/PC%20_%20Computer%20-%20Persona%203%20Reload%20-%20Miscellaneous%20-%20All%20Out%20Attack%20Images%20(DLC)/All%20Out%20Attack%20Images%20(DLC)/`;
 const DIR_COMMU =
-  '/assets/PC%20_%20Computer%20-%20Persona%203%20Reload%20-%20UI%20-%20Social%20Link%20Menu/';
+  `${BASE}assets/PC%20_%20Computer%20-%20Persona%203%20Reload%20-%20UI%20-%20Social%20Link%20Menu/`;
 
 export interface SeesMember {
   id: string;

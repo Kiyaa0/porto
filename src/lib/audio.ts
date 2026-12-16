@@ -18,21 +18,22 @@ class P3AudioEngine {
     if (this.initialized || typeof window === 'undefined') return;
     this.initialized = true;
 
+    const base = import.meta.env.BASE_URL;
     this.selectPool = Array.from({ length: SELECT_POOL_SIZE }, () => {
-      const a = new Audio('/assets/select.mp3');
+      const a = new Audio(`${base}assets/select.mp3`);
       a.preload = 'auto';
       a.volume = 0.65;
       return a;
     });
 
     this.hoverPool = Array.from({ length: HOVER_POOL_SIZE }, () => {
-      const a = new Audio('/assets/hover.mp3');
+      const a = new Audio(`${base}assets/hover.mp3`);
       a.preload = 'auto';
       a.volume = 0.42;
       return a;
     });
 
-    this.bgm = new Audio('/assets/lobby.mp3');
+    this.bgm = new Audio(`${base}assets/lobby.mp3`);
     this.bgm.loop = true;
     this.bgm.preload = 'auto';
     this.bgm.volume = 0.4;
