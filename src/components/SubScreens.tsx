@@ -44,10 +44,10 @@ export const StatusScreen: React.FC<{
   const polyStr = radarPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
 
   return (
-    <section className="p3-sub-scroll" aria-label="Status and About Me">
+    <main id="main-content" tabIndex={-1} className="p3-sub-scroll" aria-label="Status and About Me">
       <div className="p3-two-col">
         {/* Left Solid Ink Status Card */}
-        <motion.aside className="p3-ink-block" {...springIn}>
+        <motion.aside className="p3-ink-block p3-spatial-card" {...springIn}>
           <div className="p3-kicker">{member.arcana}</div>
           <h2 className="p3-sub-h2">STATUS</h2>
           <p className="p3-sub-lead">RIZKI &bull; LV. 21 &bull; {member.fullName}</p>
@@ -67,13 +67,14 @@ export const StatusScreen: React.FC<{
             <button
               type="button"
               className="p3-mini-btn"
+              aria-label="Previous S.E.E.S. Member"
               onMouseEnter={() => p3Audio.playHover()}
               onClick={() => {
                 p3Audio.playSelect();
                 onSelectChar((activeCharIndex - 1 + SEES_ROSTER.length) % SEES_ROSTER.length);
               }}
             >
-              <ChevronLeft size={15} /> PREV
+              <ChevronLeft size={15} aria-hidden="true" /> PREV
             </button>
             <span className="p3-char-pill" style={{ color: member.accent }}>
               {member.shortName}
@@ -81,13 +82,14 @@ export const StatusScreen: React.FC<{
             <button
               type="button"
               className="p3-mini-btn"
+              aria-label="Next S.E.E.S. Member"
               onMouseEnter={() => p3Audio.playHover()}
               onClick={() => {
                 p3Audio.playSelect();
                 onSelectChar((activeCharIndex + 1) % SEES_ROSTER.length);
               }}
             >
-              NEXT <ChevronRight size={15} />
+              NEXT <ChevronRight size={15} aria-hidden="true" />
             </button>
           </div>
 
@@ -126,7 +128,7 @@ export const StatusScreen: React.FC<{
 
         {/* Right Stark White Paper Dossier (Pure Atlus Graphic Contrast!) */}
         <motion.article
-          className="p3-paper-sheet"
+          className="p3-paper-sheet p3-spatial-card"
           initial={{ opacity: 0, x: 64 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ type: 'spring', stiffness: 320, damping: 28, delay: 0.08 }}
@@ -174,7 +176,7 @@ export const StatusScreen: React.FC<{
               onClick={() => p3Audio.playSelect()}
             >
               <span>GITHUB (@Kiyaa0)</span>
-              <ExternalLink size={16} />
+              <ExternalLink size={16} aria-hidden="true" />
             </a>
             <button
               type="button"
@@ -190,7 +192,7 @@ export const StatusScreen: React.FC<{
           </div>
         </motion.article>
       </div>
-    </section>
+    </main>
   );
 };
 
@@ -208,17 +210,18 @@ export const SkillsScreen: React.FC = () => {
   const current = list[selectedIdx] ?? list[0];
 
   return (
-    <section className="p3-sub-scroll" aria-label="Persona Skills">
+    <main id="main-content" tabIndex={-1} className="p3-sub-scroll" aria-label="Persona Skills">
       <div className="p3-two-col">
-        <motion.aside className="p3-ink-block" {...springIn}>
+        <motion.aside className="p3-ink-block p3-spatial-card" {...springIn}>
           <div className="p3-kicker">VELVET COMPENDIUM // ATHENA</div>
-          <h2 className="p3-sub-h2">PERSONA<br /><span>SKILLS</span></h2>
+          <h1 className="p3-sub-h2">PERSONA<br /><span>SKILLS</span></h1>
 
-          <div className="p3-filter-row">
+          <div className="p3-filter-row" role="group" aria-label="Filter skills by category">
             {(['all', 'backend', 'frontend', 'tools'] as const).map((cat) => (
               <button
                 key={cat}
                 type="button"
+                aria-pressed={filter === cat}
                 className={`p3-filter-pill ${filter === cat ? 'is-active' : ''}`}
                 onMouseEnter={() => p3Audio.playHover()}
                 onClick={() => {
@@ -232,29 +235,35 @@ export const SkillsScreen: React.FC = () => {
             ))}
           </div>
 
-          <div className="p3-spotlight">
-            <div className="sp-arcana">{current.arcana}</div>
-            <h3 className="sp-name">{current.name}</h3>
-            <div className="sp-meta">
-              <span>{current.role}</span>
-              <strong>LV. {current.level}</strong>
+          {current ? (
+            <div className="p3-spotlight">
+              <div className="sp-arcana">{current.arcana}</div>
+              <h2 className="sp-name">{current.name}</h2>
+              <div className="sp-meta">
+                <span>{current.role}</span>
+                <strong>LV. {current.level}</strong>
+              </div>
+              <div className="sp-track" aria-hidden="true">
+                <motion.div
+                  key={current.name}
+                  className="sp-fill"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${current.level}%` }}
+                  transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                />
+              </div>
+              <p className="sp-desc">{current.desc}</p>
+              <div className="sp-tags">
+                {current.tags.map((t) => (
+                  <span key={t} className="sp-tag">{t}</span>
+                ))}
+              </div>
             </div>
-            <div className="sp-track">
-              <motion.div
-                key={current.name}
-                className="sp-fill"
-                initial={{ width: 0 }}
-                animate={{ width: `${current.level}%` }}
-                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              />
+          ) : (
+            <div className="p3-spotlight">
+              <p className="sp-desc">No skills match this filter.</p>
             </div>
-            <p className="sp-desc">{current.desc}</p>
-            <div className="sp-tags">
-              {current.tags.map((t) => (
-                <span key={t} className="sp-tag">{t}</span>
-              ))}
-            </div>
-          </div>
+          )}
         </motion.aside>
 
         <div className="p3-skill-grid">
@@ -264,9 +273,14 @@ export const SkillsScreen: React.FC = () => {
               <motion.button
                 key={skill.name}
                 type="button"
+                aria-pressed={active}
                 className={`p3-arcana-card ${active ? 'is-active' : ''}`}
                 data-roman={skill.roman}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, delay: idx * 0.06, ease: [0.23, 1, 0.32, 1] }}
                 whileHover={{ x: -4, y: -4 }}
+                whileTap={{ scale: 0.97 }}
                 onMouseEnter={() => {
                   if (selectedIdx !== idx) {
                     p3Audio.playHover();
@@ -282,7 +296,7 @@ export const SkillsScreen: React.FC = () => {
                 <div className="ac-name">{skill.name}</div>
                 <div className="ac-role">{skill.role}</div>
                 <div className="ac-meter">
-                  <div className="ac-track"><div className="ac-fill" style={{ width: `${skill.level}%` }} /></div>
+                  <div className="ac-track" aria-hidden="true"><div className="ac-fill" style={{ width: `${skill.level}%` }} /></div>
                   <span>LV.{skill.level}</span>
                 </div>
               </motion.button>
@@ -290,7 +304,7 @@ export const SkillsScreen: React.FC = () => {
           })}
         </div>
       </div>
-    </section>
+    </main>
   );
 };
 
@@ -302,14 +316,14 @@ export const ProjectsScreen: React.FC = () => {
   const proj = PROJECTS_DATA[idx];
 
   return (
-    <section className="p3-sub-scroll" aria-label="Projects Archive">
+    <main id="main-content" tabIndex={-1} className="p3-sub-scroll" aria-label="Projects Archive">
       <div className="p3-projects-wrap">
         <div className="p3-proj-header">
           <div>
             <div className="p3-kicker">ABYSS OF TIME // COMPLETED MISSIONS</div>
-            <h2 className="p3-sub-h2">PROJECTS</h2>
+            <h1 className="p3-sub-h2">PROJECTS</h1>
           </div>
-          <div className="p3-proj-counter">
+          <div className="p3-proj-counter" aria-label={`Project ${idx + 1} of ${PROJECTS_DATA.length}`}>
             <strong>{String(idx + 1).padStart(2, '0')}</strong>
             <span>/ {String(PROJECTS_DATA.length).padStart(2, '0')}</span>
           </div>
@@ -321,8 +335,13 @@ export const ProjectsScreen: React.FC = () => {
               <motion.button
                 key={p.title}
                 type="button"
+                aria-pressed={i === idx}
                 className={`p3-proj-row ${i === idx ? 'is-active' : ''}`}
+                initial={{ opacity: 0, x: -24 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.28, delay: i * 0.08, ease: [0.23, 1, 0.32, 1] }}
                 whileHover={{ x: 6 }}
+                whileTap={{ scale: 0.98 }}
                 onMouseEnter={() => {
                   if (idx !== i) {
                     p3Audio.playHover();
@@ -346,7 +365,7 @@ export const ProjectsScreen: React.FC = () => {
 
           <motion.article
             key={proj.title}
-            className="p3-proj-detail"
+            className="p3-proj-detail p3-spatial-card"
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
@@ -356,7 +375,7 @@ export const ProjectsScreen: React.FC = () => {
               <span className="pd-status">{proj.status}</span>
             </div>
             <div className="pd-body">
-              <h3 className="pd-title">{proj.title}</h3>
+              <h2 className="pd-title">{proj.title}</h2>
               <p className="pd-sub">{proj.sub}</p>
               <p className="pd-desc">{proj.desc}</p>
 
@@ -386,7 +405,7 @@ export const ProjectsScreen: React.FC = () => {
                     onClick={() => p3Audio.playSelect()}
                   >
                     <span>LIVE DEMO</span>
-                    <ExternalLink size={15} />
+                    <ExternalLink size={15} aria-hidden="true" />
                   </a>
                 )}
                 <a
@@ -398,14 +417,14 @@ export const ProjectsScreen: React.FC = () => {
                   onClick={() => p3Audio.playSelect()}
                 >
                   <span>GITHUB REPO</span>
-                  <ExternalLink size={15} />
+                  <ExternalLink size={15} aria-hidden="true" />
                 </a>
               </div>
             </div>
           </motion.article>
         </div>
       </div>
-    </section>
+    </main>
   );
 };
 
@@ -420,16 +439,17 @@ export const ResumeScreen: React.FC = () => {
   const curRow = curSec.rows[rowIdx] ?? curSec.rows[0];
 
   return (
-    <section className="p3-sub-scroll" aria-label="Resume Chronicle">
+    <main id="main-content" tabIndex={-1} className="p3-sub-scroll" aria-label="Resume Chronicle">
       <div className="p3-two-col">
         <motion.aside {...springIn}>
           <div className="p3-kicker">CHRONICLE // MEMORY RECORD</div>
-          <h2 className="p3-sub-h2">RESUME</h2>
+          <h1 className="p3-sub-h2">RESUME</h1>
           <div className="p3-proj-list" style={{ marginTop: 14 }}>
             {RESUME_SECTIONS.map((s, i) => (
               <button
                 key={s.id}
                 type="button"
+                aria-pressed={i === secIdx}
                 className={`p3-res-nav ${i === secIdx ? 'is-active' : ''}`}
                 onMouseEnter={() => {
                   if (secIdx !== i) {
@@ -451,9 +471,9 @@ export const ResumeScreen: React.FC = () => {
           </div>
         </motion.aside>
 
-        <motion.div className="p3-ink-block" {...springIn}>
+        <motion.div className="p3-ink-block p3-spatial-card" {...springIn}>
           <div className="p3-res-head">
-            <h3>{curSec.title}</h3>
+            <h2>{curSec.title}</h2>
             <p>{curSec.subtitle}</p>
           </div>
           <div className="p3-res-rows">
@@ -461,6 +481,7 @@ export const ResumeScreen: React.FC = () => {
               <button
                 key={r.title}
                 type="button"
+                aria-pressed={i === rowIdx}
                 className={`p3-res-row ${i === rowIdx ? 'is-focused' : ''}`}
                 onMouseEnter={() => {
                   if (rowIdx !== i) {
@@ -485,12 +506,12 @@ export const ResumeScreen: React.FC = () => {
             ))}
           </div>
           <div className="p3-res-detail">
-            <h4>DOSSIER DETAILS</h4>
+            <h3>DOSSIER DETAILS</h3>
             <p>{curRow?.description}</p>
           </div>
         </motion.div>
       </div>
-    </section>
+    </main>
   );
 };
 
@@ -501,10 +522,10 @@ export const SocialLinksScreen: React.FC = () => {
   const [activeIdx, setActiveIdx] = useState(0);
 
   return (
-    <section className="p3-sub-scroll" aria-label="Social Links">
+    <main id="main-content" tabIndex={-1} className="p3-sub-scroll" aria-label="Social Links">
       <div className="p3-socials-wrap">
         <div className="p3-kicker">AEON BONDS // OFFICIAL S.LINK ARCHIVE</div>
-        <h2 className="p3-sub-h2" style={{ marginBottom: 22 }}>SOCIAL LINKS</h2>
+        <h1 className="p3-sub-h2" style={{ marginBottom: 22 }}>SOCIAL LINKS</h1>
 
         <div className="p3-sl-list">
           {SOCIAL_LINKS.map((soc, i) => {
@@ -518,7 +539,13 @@ export const SocialLinksScreen: React.FC = () => {
                 className={`p3-sl-outer ${active ? 'is-active' : ''}`}
                 initial={{ opacity: 0, x: -70 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ type: 'spring', stiffness: 360, damping: 28, delay: i * 0.06 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 28, delay: i * 0.08 }}
+                onFocus={() => {
+                  if (activeIdx !== i) {
+                    p3Audio.playHover();
+                    setActiveIdx(i);
+                  }
+                }}
                 onMouseEnter={() => {
                   if (activeIdx !== i) {
                     p3Audio.playHover();
@@ -527,7 +554,7 @@ export const SocialLinksScreen: React.FC = () => {
                 }}
                 onClick={() => p3Audio.playSelect()}
               >
-                <span className="sl-red-slash" />
+                <span className="sl-red-slash" aria-hidden="true" />
                 <span className="sl-bar">
                   <img src={soc.charImg} alt="" className="sl-char" />
                   <span className="sl-info">
@@ -536,7 +563,7 @@ export const SocialLinksScreen: React.FC = () => {
                     <span className="sl-sub">{soc.subtitle}</span>
                   </span>
                   <span className="sl-right">
-                    <span className="sl-stars">{soc.rank}</span>
+                    <span className="sl-stars" aria-hidden="true">{soc.rank}</span>
                     <span className="sl-btn">{soc.actionLabel}</span>
                   </span>
                 </span>
@@ -545,6 +572,6 @@ export const SocialLinksScreen: React.FC = () => {
           })}
         </div>
       </div>
-    </section>
+    </main>
   );
 };

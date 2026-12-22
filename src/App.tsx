@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, MotionConfig, useReducedMotion } from 'framer-motion';
 import {
   MENU_ITEMS,
   SEES_ROSTER,
@@ -23,6 +23,7 @@ import { TransitionOverlay } from './components/TransitionOverlay';
 const THEME_CYCLE: ThemeMode[] = ['aigis', 'abyss'];
 
 export const App: React.FC = () => {
+  const prefersReducedMotion = useReducedMotion();
   const [introOpen, setIntroOpen] = useState(true);
   const [theme, setTheme] = useState<ThemeMode>('aigis');
   const [orgia, setOrgia] = useState(false);
@@ -35,6 +36,7 @@ export const App: React.FC = () => {
 
   const [transitioning, setTransitioning] = useState(false);
   const [transLabel, setTransLabel] = useState('STATUS');
+  const [liveStatus, setLiveStatus] = useState('');
 
   // Sync theme & orgia classes onto document body
   useEffect(() => {
@@ -52,39 +54,74 @@ export const App: React.FC = () => {
     document.documentElement.style.setProperty('--p3-char-accent', member.accent);
   }, [activeCharIndex]);
 
+  const handleSelectChar = useCallback((index: number) => {
+    const normalized = (index + SEES_ROSTER.length) % SEES_ROSTER.length;
+    setActiveCharIndex(normalized);
+    setLiveStatus(`Displayed S.E.E.S. member: ${SEES_ROSTER[normalized].fullName}`);
+  }, []);
+
   const navigateTo = useCallback(
     (target: ScreenId, label?: string) => {
       if (transitioning || target === screen) return;
+      const displayLabel = label || target.toUpperCase();
+
+      if (prefersReducedMotion) {
+        setScreen(target);
+        setLiveStatus(`Navigated to ${displayLabel}`);
+        return;
+      }
+
       setTransitioning(true);
-      setTransLabel(label || target.toUpperCase());
+      setTransLabel(displayLabel);
 
       window.setTimeout(() => {
         setScreen(target);
+        setLiveStatus(`Navigated to ${displayLabel}`);
       }, 240);
 
       window.setTimeout(() => {
         setTransitioning(false);
       }, 600);
     },
-    [screen, transitioning]
+    [screen, transitioning, prefersReducedMotion]
   );
 
   const cycleTheme = useCallback(() => {
     setTheme((prev) => {
       const idx = THEME_CYCLE.indexOf(prev);
-      return THEME_CYCLE[(idx + 1) % THEME_CYCLE.length];
+      const next = THEME_CYCLE[(idx + 1) % THEME_CYCLE.length];
+      setLiveStatus(`Theme switched to ${next === 'aigis' ? 'Episode Aigis DLC' : 'Abyss'}`);
+      return next;
+    });
+  }, []);
+
+  const handleToggleOrgia = useCallback(() => {
+    setOrgia((v) => {
+      const next = !v;
+      setLiveStatus(next ? 'Orgia Mode enabled' : 'Orgia Mode disabled');
+      return next;
     });
   }, []);
 
   const handleToggleBgm = useCallback(async () => {
     const next = await p3Audio.toggleBgm();
     setBgmPlaying(next);
+    setLiveStatus(next ? 'Background music playing' : 'Background music paused');
   }, []);
 
   // Global keyboard & wheel navigation
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.altKey || e.metaKey) return;
+      const targetEl = e.target as HTMLElement | null;
+      const isEditable =
+        targetEl &&
+        (targetEl.tagName === 'INPUT' ||
+          targetEl.tagName === 'TEXTAREA' ||
+          targetEl.tagName === 'SELECT' ||
+          targetEl.isContentEditable);
+      if (isEditable) return;
+
       const key = e.key.toLowerCase();
 
       if (introOpen) {
@@ -92,6 +129,7 @@ export const App: React.FC = () => {
           e.preventDefault();
           p3Audio.playSelect();
           setIntroOpen(false);
+          setLiveStatus('Entered Episode Aigis Main Menu');
         }
         return;
       }
@@ -108,7 +146,7 @@ export const App: React.FC = () => {
       if (key === 'o') {
         e.preventDefault();
         p3Audio.playSelect();
-        setOrgia((v) => !v);
+        handleToggleOrgia();
         return;
       }
       if (key === 'h') {
@@ -132,13 +170,13 @@ export const App: React.FC = () => {
       if (key === 'q' && (screen === 'menu' || screen === 'about')) {
         e.preventDefault();
         p3Audio.playSelect();
-        setActiveCharIndex((i) => (i - 1 + SEES_ROSTER.length) % SEES_ROSTER.length);
+        handleSelectChar(activeCharIndex - 1);
         return;
       }
       if (key === 'e' && (screen === 'menu' || screen === 'about')) {
         e.preventDefault();
         p3Audio.playSelect();
-        setActiveCharIndex((i) => (i + 1) % SEES_ROSTER.length);
+        handleSelectChar(activeCharIndex + 1);
         return;
       }
 
@@ -153,13 +191,17 @@ export const App: React.FC = () => {
           e.preventDefault();
           p3Audio.playHover();
           setActiveMenuIndex((i) => (i + 1) % MENU_ITEMS.length);
-        } else if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          p3Audio.playSelect();
-          const item = MENU_ITEMS[activeMenuIndex];
-          navigateTo(item.id, item.label);
+        } else if (e.key === 'Enter') {
+          // Only trigger active menu item if user isn't explicitly activating another focused button/link
+          const focusedTag = document.activeElement?.tagName;
+          if (focusedTag !== 'BUTTON' && focusedTag !== 'A') {
+            e.preventDefault();
+            p3Audio.playSelect();
+            const item = MENU_ITEMS[activeMenuIndex];
+            navigateTo(item.id, item.label);
+          }
         }
-      } else if (e.key === 'Escape' || e.key === 'Backspace') {
+      } else if (e.key === 'Escape') {
         e.preventDefault();
         p3Audio.playSelect();
         navigateTo('menu', 'EPISODE AIGIS');
@@ -193,81 +235,101 @@ export const App: React.FC = () => {
     partyOpen,
     screen,
     activeMenuIndex,
+    activeCharIndex,
     transitioning,
     cycleTheme,
+    handleToggleOrgia,
     handleToggleBgm,
+    handleSelectChar,
     navigateTo
   ]);
 
   return (
-    <div id="p3-app">
-      {/* Real-Time Three.js GLSL Underwater Abyss of Time Shader (Default: Episode Aigis DLC!) */}
-      <AbyssWebGL theme={theme} orgia={orgia} screen={screen} activeMenuIndex={activeMenuIndex} />
+    <MotionConfig reducedMotion="user">
+      <div id="p3-app" aria-busy={transitioning}>
+        <a href="#main-content" className="p3-skip-link">
+          Skip to main content
+        </a>
 
-      {/* Switchable Base-Game Video Backdrop (ONLY visible in ABYSS mode!) */}
-      {theme !== 'aigis' && (
-        <div className="p3-legacy-video-wrap" aria-hidden="true">
-          <video
-            className="p3-legacy-video"
-            autoPlay
-            muted
-            loop
-            playsInline
-            poster={`${import.meta.env.BASE_URL}assets/persona-3-reload-persona.gif`}
-          >
-            <source src={`${import.meta.env.BASE_URL}assets/main1.mp4`} type="video/mp4" />
-          </video>
+        {/* Screen Reader Live Region (WCAG SC 4.1.3) */}
+        <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+          {liveStatus}
         </div>
-      )}
 
-      {/* Episode Aigis Intro Curtain */}
-      <AnimatePresence>
-        {introOpen && <IntroCurtain onDismiss={() => setIntroOpen(false)} />}
-      </AnimatePresence>
+        {/* Real-Time Three.js GLSL Underwater Abyss of Time Shader (Default: Episode Aigis DLC!) */}
+        <AbyssWebGL theme={theme} orgia={orgia} screen={screen} activeMenuIndex={activeMenuIndex} />
 
-      {/* Minimalist Top HUD */}
-      <TopHud
-        screen={screen}
-        theme={theme}
-        orgia={orgia}
-        bgmPlaying={bgmPlaying}
-        onBack={() => navigateTo('menu', 'EPISODE AIGIS')}
-        onCycleTheme={cycleTheme}
-        onToggleOrgia={() => setOrgia((v) => !v)}
-        onToggleBgm={() => void handleToggleBgm()}
-      />
+        {/* Switchable Base-Game Video Backdrop (ONLY visible in ABYSS mode!) */}
+        {theme !== 'aigis' && !prefersReducedMotion && (
+          <div className="p3-legacy-video-wrap" aria-hidden="true">
+            <video
+              className="p3-legacy-video"
+              autoPlay
+              muted
+              loop
+              playsInline
+            >
+              <source src={`${import.meta.env.BASE_URL}assets/main1.mp4`} type="video/mp4" />
+            </video>
+          </div>
+        )}
 
-      {/* Active Screen */}
-      {screen === 'menu' && (
-        <MainMenu
-          activeMenuIndex={activeMenuIndex}
-          activeCharIndex={activeCharIndex}
-          partyOpen={partyOpen}
-          onHoverMenu={setActiveMenuIndex}
-          onSelectScreen={navigateTo}
-          onSelectChar={setActiveCharIndex}
-          onToggleParty={setPartyOpen}
+        {/* Episode Aigis Intro Curtain */}
+        <AnimatePresence>
+          {introOpen && (
+            <IntroCurtain
+              onDismiss={() => {
+                setIntroOpen(false);
+                setLiveStatus('Entered Episode Aigis Main Menu');
+              }}
+            />
+          )}
+        </AnimatePresence>
+
+        {/* Minimalist Top HUD */}
+        <TopHud
+          screen={screen}
+          theme={theme}
+          orgia={orgia}
+          bgmPlaying={bgmPlaying}
+          onBack={() => navigateTo('menu', 'EPISODE AIGIS')}
+          onCycleTheme={cycleTheme}
+          onToggleOrgia={handleToggleOrgia}
+          onToggleBgm={() => void handleToggleBgm()}
         />
-      )}
 
-      {screen === 'about' && (
-        <StatusScreen
-          activeCharIndex={activeCharIndex}
-          onSelectChar={setActiveCharIndex}
-          onGoScreen={navigateTo}
-        />
-      )}
+        {/* Active Screen */}
+        {screen === 'menu' && (
+          <MainMenu
+            activeMenuIndex={activeMenuIndex}
+            activeCharIndex={activeCharIndex}
+            partyOpen={partyOpen}
+            onHoverMenu={setActiveMenuIndex}
+            onSelectScreen={navigateTo}
+            onSelectChar={handleSelectChar}
+            onToggleParty={setPartyOpen}
+          />
+        )}
 
-      {screen === 'skills' && <SkillsScreen />}
+        {screen === 'about' && (
+          <StatusScreen
+            activeCharIndex={activeCharIndex}
+            onSelectChar={handleSelectChar}
+            onGoScreen={navigateTo}
+          />
+        )}
 
-      {screen === 'projects' && <ProjectsScreen />}
+        {screen === 'skills' && <SkillsScreen />}
 
-      {screen === 'resume' && <ResumeScreen />}
+        {screen === 'projects' && <ProjectsScreen />}
 
-      {screen === 'socials' && <SocialLinksScreen />}
+        {screen === 'resume' && <ResumeScreen />}
 
-      {/* 3-Blade Diagonal Shard Screen Transition */}
-      <TransitionOverlay active={transitioning} label={transLabel} />
-    </div>
+        {screen === 'socials' && <SocialLinksScreen />}
+
+        {/* 3-Blade Diagonal Shard Screen Transition */}
+        <TransitionOverlay active={transitioning} label={transLabel} />
+      </div>
+    </MotionConfig>
   );
 };

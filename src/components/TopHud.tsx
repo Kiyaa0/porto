@@ -108,21 +108,21 @@ export const TopHud: React.FC<TopHudProps> = ({
 
       {/* Right: Authentic Razor-Sharp P3R Calendar + Compact Utility Strip */}
       <div className="p3-hud-right">
-        <div
+        <button
+          type="button"
           className="p3-cal-strip"
           onClick={() => {
             p3Audio.playSelect();
             onCycleTheme();
           }}
           onMouseEnter={() => p3Audio.playHover()}
-          role="button"
-          tabIndex={0}
+          aria-label={`Current date ${cal.month}/${cal.day} ${cal.weekday}, ${cal.period}. Activate to switch theme`}
           title="Click to switch theme (Aigis DLC / Abyss)"
         >
           <div className="p3-cal-left">
             <div className="p3-cal-date">
               <span className="cal-num">{cal.month}</span>
-              <span className="cal-sep">/</span>
+              <span className="cal-sep" aria-hidden="true">/</span>
               <span className="cal-num">{cal.day}</span>
               <span className="cal-wk">{cal.weekday}</span>
             </div>
@@ -132,7 +132,7 @@ export const TopHud: React.FC<TopHudProps> = ({
             </div>
           </div>
 
-          <div className="p3-moon-block">
+          <div className="p3-moon-block" aria-hidden="true">
             <div className="p3-moon-orb">
               <div
                 className="p3-moon-shadow"
@@ -146,10 +146,10 @@ export const TopHud: React.FC<TopHudProps> = ({
               </span>
             </div>
           </div>
-        </div>
+        </button>
 
         {/* Crisp minimal action pills — zero clutter */}
-        <div className="p3-hud-utils">
+        <div className="p3-hud-utils" role="toolbar" aria-label="Portfolio Controls">
           <button
             type="button"
             className={`p3-util-btn ${orgia ? 'util-active' : ''}`}
@@ -158,9 +158,10 @@ export const TopHud: React.FC<TopHudProps> = ({
               p3Audio.playSelect();
               onToggleOrgia();
             }}
+            aria-pressed={orgia}
             title="Orgia Mode (Key: O)"
           >
-            <Zap size={13} />
+            <Zap size={13} aria-hidden="true" />
             <span>{orgia ? 'ORGIA MAX' : 'ORGIA'}</span>
           </button>
 
@@ -172,6 +173,7 @@ export const TopHud: React.FC<TopHudProps> = ({
               p3Audio.playSelect();
               onCycleTheme();
             }}
+            aria-label={`Switch visual theme, current: ${THEME_LABELS[theme]}`}
             title="Switch Theme (Key: H)"
           >
             <span>{THEME_LABELS[theme]}</span>
@@ -185,10 +187,11 @@ export const TopHud: React.FC<TopHudProps> = ({
               p3Audio.playSelect();
               onToggleBgm();
             }}
+            aria-pressed={bgmPlaying}
             title="Toggle BGM (Key: M)"
-            aria-label="Toggle Background Music"
+            aria-label={bgmPlaying ? 'Pause Background Music' : 'Play Background Music'}
           >
-            {bgmPlaying ? <Volume2 size={14} /> : <VolumeX size={14} />}
+            {bgmPlaying ? <Volume2 size={14} aria-hidden="true" /> : <VolumeX size={14} aria-hidden="true" />}
             <span>{bgmPlaying ? 'ON' : 'OFF'}</span>
           </button>
         </div>

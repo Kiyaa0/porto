@@ -122,6 +122,7 @@ const THEME_PALETTES: Record<
 export const AbyssWebGL: React.FC<AbyssWebGLProps> = ({ theme, orgia, screen, activeMenuIndex }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const stateRef = useRef({ theme, orgia, screen, activeMenuIndex });
+  const [webglFailed, setWebglFailed] = React.useState(false);
 
   useEffect(() => {
     stateRef.current = { theme, orgia, screen, activeMenuIndex };
@@ -131,10 +132,36 @@ export const AbyssWebGL: React.FC<AbyssWebGLProps> = ({ theme, orgia, screen, ac
     const container = containerRef.current;
     if (!container) return;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedMotion = motionQuery.matches;
+    const onMotionChange = (e: MediaQueryListEvent) => {
+      reducedMotion = e.matches;
+    };
+    motionQuery.addEventListener('change', onMotionChange);
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: false,
+        powerPreference: 'high-performance'
+      });
+    } catch {
+      setWebglFailed(true);
+      motionQuery.removeEventListener('change', onMotionChange);
+      return;
+    }
+
+    const maxDpr = window.innerWidth < 768 ? 1 : 1.5;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.setSize(window.innerWidth, window.innerHeight);
     container.appendChild(renderer.domElement);
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      setWebglFailed(true);
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost, false);
 
     // 1. Background GLSL Fullscreen Ocean Scene
     const bgScene = new THREE.Scene();
@@ -266,6 +293,8 @@ export const AbyssWebGL: React.FC<AbyssWebGLProps> = ({ theme, orgia, screen, ac
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
     const onResize = () => {
+      const dpr = window.innerWidth < 768 ? 1 : 1.5;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dpr));
       renderer.setSize(window.innerWidth, window.innerHeight);
       uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
       camera.aspect = window.innerWidth / window.innerHeight;
@@ -291,8 +320,10 @@ export const AbyssWebGL: React.FC<AbyssWebGLProps> = ({ theme, orgia, screen, ac
       const { theme: curTheme, orgia: isOrgia, screen: curScreen, activeMenuIndex: menuIdx } = stateRef.current;
       const pal = THEME_PALETTES[curTheme];
 
-      uniforms.uTime.value += dt;
-      uniforms.uOrgia.value += ((isOrgia ? 1 : 0) - uniforms.uOrgia.value) * 0.06;
+      if (!reducedMotion) {
+        uniforms.uTime.value += dt;
+      }
+      uniforms.uOrgia.value += ((isOrgia ? 1 : 0) - uniforms.uOrgia.value) * (reducedMotion ? 1 : 0.06);
 
       // Smoothly transition shader & 3D shard colors on theme change
       targetDeep.set(pal.deep);
@@ -302,51 +333,58 @@ export const AbyssWebGL: React.FC<AbyssWebGLProps> = ({ theme, orgia, screen, ac
       targetShard.set(pal.shard);
       targetShard2.set(pal.shard2);
 
-      uniforms.uColorDeep.value.lerp(targetDeep, 0.05);
-      uniforms.uColorMid.value.lerp(targetMid, 0.05);
-      uniforms.uColorAccent.value.lerp(targetAccent, 0.05);
-      uniforms.uColorRay.value.lerp(targetRay, 0.05);
-      shardMatPrimary.color.lerp(targetShard, 0.06);
-      shardMatSecondary.color.lerp(targetShard2, 0.06);
+      const lerpStep = reducedMotion ? 1 : 0.05;
+      uniforms.uColorDeep.value.lerp(targetDeep, lerpStep);
+      uniforms.uColorMid.value.lerp(targetMid, lerpStep);
+      uniforms.uColorAccent.value.lerp(targetAccent, lerpStep);
+      uniforms.uColorRay.value.lerp(targetRay, lerpStep);
+      shardMatPrimary.color.lerp(targetShard, lerpStep);
+      shardMatSecondary.color.lerp(targetShard2, lerpStep);
 
-      mouseSmooth.lerp(mouseTarget, 0.06);
+      if (reducedMotion) {
+        mouseSmooth.set(0, 0);
+      } else {
+        mouseSmooth.lerp(mouseTarget, 0.06);
+      }
       uniforms.uMouse.value.copy(mouseSmooth);
 
       // 3D Camera pans dynamically per hovered menu item & screen just like Persona 3 Reload!
-      const menuOffset = (menuIdx - 2) * 0.55;
+      const menuOffset = reducedMotion ? 0 : (menuIdx - 2) * 0.55;
       const camTargetX = curScreen === 'menu' ? mouseSmooth.x * 0.95 + menuOffset * 0.45 : -2.2 + mouseSmooth.x * 0.45;
       const camTargetY = curScreen === 'menu' ? mouseSmooth.y * 0.6 - menuOffset * 0.35 : 0.6 + mouseSmooth.y * 0.35;
       const camTargetZ = curScreen === 'menu' ? 14 - Math.abs(menuOffset) * 0.35 : 11.8;
-      camera.position.x += (camTargetX - camera.position.x) * 0.05;
-      camera.position.y += (camTargetY - camera.position.y) * 0.05;
-      camera.position.z += (camTargetZ - camera.position.z) * 0.05;
+      camera.position.x += (camTargetX - camera.position.x) * (reducedMotion ? 1 : 0.05);
+      camera.position.y += (camTargetY - camera.position.y) * (reducedMotion ? 1 : 0.05);
+      camera.position.z += (camTargetZ - camera.position.z) * (reducedMotion ? 1 : 0.05);
       camera.lookAt(0, 0, 0);
 
-      const speedMult = isOrgia ? 2.4 : 1.0;
+      const speedMult = reducedMotion ? 0 : isOrgia ? 2.4 : 1.0;
 
-      // Animate 3D Shards
-      for (let i = 0; i < shardItems.length; i++) {
-        const s = shardItems[i];
-        s.mesh.position.y += s.vy * speedMult;
-        s.mesh.rotation.x += s.rx * speedMult;
-        s.mesh.rotation.y += s.ry * speedMult;
-        s.mesh.rotation.z += s.rz * speedMult;
-        if (s.mesh.position.y > 9.5) s.mesh.position.y = -9.5;
+      if (speedMult > 0) {
+        // Animate 3D Shards
+        for (let i = 0; i < shardItems.length; i++) {
+          const s = shardItems[i];
+          s.mesh.position.y += s.vy * speedMult;
+          s.mesh.rotation.x += s.rx * speedMult;
+          s.mesh.rotation.y += s.ry * speedMult;
+          s.mesh.rotation.z += s.rz * speedMult;
+          if (s.mesh.position.y > 9.5) s.mesh.position.y = -9.5;
+        }
+
+        // Animate Rising Bubbles
+        const posAttr = bubbleGeo.getAttribute('position') as THREE.BufferAttribute;
+        for (let i = 0; i < bubbleCount; i++) {
+          let y = posAttr.getY(i) + bubbleSpeeds[i] * speedMult;
+          const x = posAttr.getX(i) + Math.sin(uniforms.uTime.value * 1.2 + i) * 0.004;
+          if (y > 9.5) y = -9.5;
+          posAttr.setXY(i, x, y);
+        }
+        posAttr.needsUpdate = true;
+
+        // Rotate Abyss Clock Rings
+        ringGroup.rotation.z -= 0.002 * speedMult;
+        ringGroup.rotation.y = Math.sin(uniforms.uTime.value * 0.25) * 0.22;
       }
-
-      // Animate Rising Bubbles
-      const posAttr = bubbleGeo.getAttribute('position') as THREE.BufferAttribute;
-      for (let i = 0; i < bubbleCount; i++) {
-        let y = posAttr.getY(i) + bubbleSpeeds[i] * speedMult;
-        const x = posAttr.getX(i) + Math.sin(uniforms.uTime.value * 1.2 + i) * 0.004;
-        if (y > 9.5) y = -9.5;
-        posAttr.setXY(i, x, y);
-      }
-      posAttr.needsUpdate = true;
-
-      // Rotate Abyss Clock Rings
-      ringGroup.rotation.z -= 0.002 * speedMult;
-      ringGroup.rotation.y = Math.sin(uniforms.uTime.value * 0.25) * 0.22;
 
       renderer.clear();
       renderer.render(bgScene, bgCamera);
@@ -358,8 +396,16 @@ export const AbyssWebGL: React.FC<AbyssWebGLProps> = ({ theme, orgia, screen, ac
 
     return () => {
       cancelAnimationFrame(rafId);
+      motionQuery.removeEventListener('change', onMotionChange);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('resize', onResize);
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      shardGeo.dispose();
+      shardMatPrimary.dispose();
+      shardMatWire.dispose();
+      shardMatSecondary.dispose();
+      bubbleGeo.dispose();
+      bubbleMat.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
@@ -370,7 +416,7 @@ export const AbyssWebGL: React.FC<AbyssWebGLProps> = ({ theme, orgia, screen, ac
   return (
     <div
       ref={containerRef}
-      className="p3-webgl-host"
+      className={`p3-webgl-host ${webglFailed ? 'p3-webgl-fallback' : ''}`}
       aria-hidden="true"
     />
   );

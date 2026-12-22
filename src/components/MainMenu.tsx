@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Users, Shuffle, X } from 'lucide-react';
 import {
   MENU_ITEMS,
@@ -30,9 +30,17 @@ export const MainMenu: React.FC<MainMenuProps> = ({
 }) => {
   const member: SeesMember = SEES_ROSTER[activeCharIndex];
   const activeMenu = MENU_ITEMS[activeMenuIndex];
+  const prefersReducedMotion = useReducedMotion();
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const partyTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const partyModalRef = useRef<HTMLDivElement | null>(null);
+  const prevPartyOpen = useRef(partyOpen);
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      setParallax({ x: 0, y: 0 });
+      return;
+    }
     const onMove = (e: PointerEvent) => {
       const nx = (e.clientX / window.innerWidth - 0.5) * 2;
       const ny = (e.clientY / window.innerHeight - 0.5) * 2;
@@ -40,7 +48,45 @@ export const MainMenu: React.FC<MainMenuProps> = ({
     };
     window.addEventListener('pointermove', onMove, { passive: true });
     return () => window.removeEventListener('pointermove', onMove);
-  }, []);
+  }, [prefersReducedMotion]);
+
+  // Modal focus management: initial focus, Tab trap, and focus restoration
+  useEffect(() => {
+    if (partyOpen && partyModalRef.current) {
+      const focusables = partyModalRef.current.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      focusables[0]?.focus();
+
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key !== 'Tab' || !partyModalRef.current) return;
+        const els = Array.from(
+          partyModalRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (els.length === 0) return;
+        const first = els[0];
+        const last = els[els.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      };
+
+      window.addEventListener('keydown', onKeyDown);
+      prevPartyOpen.current = true;
+      return () => window.removeEventListener('keydown', onKeyDown);
+    }
+
+    if (prevPartyOpen.current && !partyOpen) {
+      prevPartyOpen.current = false;
+      partyTriggerRef.current?.focus();
+    }
+  }, [partyOpen]);
 
   const handleRandomChar = () => {
     p3Audio.playSelect();
@@ -60,7 +106,8 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   };
 
   return (
-    <main className="p3-menu-root">
+    <main id="main-content" tabIndex={-1} className="p3-menu-root">
+      <h1 className="sr-only">Rizki Persona 3 Reload Episode Aigis Portfolio Main Menu</h1>
       {/* Giant Slanted Kinetic Atlus Watermark */}
       <div
         className="p3-watermark"
@@ -146,6 +193,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             <motion.button
               key={item.id}
               type="button"
+              aria-current={isActive ? 'true' : undefined}
               className={`p3-cmd-row ${isActive ? 'is-active' : ''}`}
               initial={{ opacity: 0, x: 100 }}
               animate={{
@@ -157,6 +205,12 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               }}
               whileTap={{ scale: isActive ? 1.05 : 0.96 }}
               transition={{ type: 'spring', stiffness: 460, damping: 26, mass: 0.85 }}
+              onFocus={() => {
+                if (activeMenuIndex !== idx) {
+                  p3Audio.playHover();
+                  onHoverMenu(idx);
+                }
+              }}
               onMouseEnter={() => {
                 if (activeMenuIndex !== idx) {
                   p3Audio.playHover();
@@ -247,8 +301,11 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           </button>
 
           <button
+            ref={partyTriggerRef}
             type="button"
             className="p3-party-current"
+            aria-expanded={partyOpen}
+            aria-controls="p3-party-modal"
             onMouseEnter={() => p3Audio.playHover()}
             onClick={() => {
               p3Audio.playSelect();
@@ -263,7 +320,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               {member.shortName}
             </span>
             <span className="party-open-pill">
-              <Users size={12} />
+              <Users size={12} aria-hidden="true" />
               <span>PARTY</span>
             </span>
           </button>
@@ -317,6 +374,11 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             }}
           >
             <motion.div
+              id="p3-party-modal"
+              ref={partyModalRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="p3-party-modal-title"
               className="p3-party-modal"
               initial={{ opacity: 0, y: 40, skewX: -4 }}
               animate={{ opacity: 1, y: 0, skewX: 0 }}
@@ -327,7 +389,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               <div className="p3-party-modal-head">
                 <div>
                   <div className="p3-kicker">S.E.E.S. ROSTER // SELECT DISPLAY MEMBER</div>
-                  <h2 className="p3-party-modal-title">PARTY MEMBERS</h2>
+                  <h2 id="p3-party-modal-title" className="p3-party-modal-title">PARTY MEMBERS</h2>
                 </div>
                 <div className="p3-party-modal-actions">
                   <button
@@ -335,7 +397,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                     className="p3-modal-btn"
                     onClick={handleRandomChar}
                   >
-                    <Shuffle size={14} />
+                    <Shuffle size={14} aria-hidden="true" />
                     <span>RANDOM</span>
                   </button>
                   <button
@@ -346,7 +408,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                       onToggleParty(false);
                     }}
                   >
-                    <X size={16} />
+                    <X size={16} aria-hidden="true" />
                     <span>CLOSE</span>
                   </button>
                 </div>
@@ -359,10 +421,14 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                     <motion.button
                       key={m.id}
                       type="button"
+                      aria-pressed={selected}
                       className={`p3-member-card ${selected ? 'is-selected' : ''}`}
                       style={{ '--m-accent': m.accent } as React.CSSProperties}
+                      initial={{ opacity: 0, y: 18 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.24, delay: idx * 0.03, ease: [0.23, 1, 0.32, 1] }}
                       whileHover={{ x: 6, scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
+                      whileTap={{ scale: 0.97 }}
                       onMouseEnter={() => p3Audio.playHover()}
                       onClick={() => {
                         p3Audio.playSelect();

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { SEES_ROSTER } from '../data/portfolioData';
 import { p3Audio } from '../lib/audio';
@@ -9,6 +9,11 @@ interface IntroCurtainProps {
 
 export const IntroCurtain: React.FC<IntroCurtainProps> = ({ onDismiss }) => {
   const aigisGlass = SEES_ROSTER[0].glass;
+  const ctaRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    ctaRef.current?.focus();
+  }, []);
 
   return (
     <motion.div
@@ -23,7 +28,8 @@ export const IntroCurtain: React.FC<IntroCurtainProps> = ({ onDismiss }) => {
         }
       }}
       role="dialog"
-      aria-label="Episode Aigis Intro"
+      aria-modal="true"
+      aria-labelledby="p3-intro-title"
     >
       <div className="p3-intro-aigis-shard" aria-hidden="true">
         <img src={aigisGlass} alt="" className="intro-glass-img" />
@@ -57,11 +63,12 @@ export const IntroCurtain: React.FC<IntroCurtainProps> = ({ onDismiss }) => {
         transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
       >
         <p className="p3-intro-memento">EPISODE AIGIS : THE ANSWER // MEMENTO MORI</p>
-        <h1 className="p3-intro-title" data-text="RIZKI // PORTFOLIO">
+        <h1 id="p3-intro-title" className="p3-intro-title" data-text="RIZKI // PORTFOLIO">
           RIZKI // PORTFOLIO
         </h1>
         <p className="p3-intro-sub">ABYSS OF TIME &bull; FULL-STACK ENGINEERING &amp; MOTION UI</p>
         <motion.button
+          ref={ctaRef}
           type="button"
           className="p3-intro-btn"
           whileHover={{ scale: 1.04 }}

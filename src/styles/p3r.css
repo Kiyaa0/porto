@@ -63,6 +63,65 @@ body.orgia-active #p3-app::after {
 ::-webkit-scrollbar-track { background: rgba(5, 10, 31, 0.4); }
 ::-webkit-scrollbar-thumb { background: var(--p3-accent); }
 
+/* Accessible Screen-Reader & Skip Link Utilities (WCAG 2.2 AA) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.p3-skip-link {
+  position: fixed;
+  top: -64px;
+  left: 16px;
+  z-index: 1200;
+  padding: 10px 18px;
+  background: var(--p3-gold);
+  color: var(--p3-ink);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  letter-spacing: 1.5px;
+  text-decoration: none;
+  box-shadow: 6px 6px 0 var(--p3-crimson);
+  transition: top 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.p3-skip-link:focus-visible {
+  top: 14px;
+  outline: 3px solid var(--p3-white);
+  outline-offset: 2px;
+}
+
+/* Global High-Contrast Keyboard Focus Rings (WCAG SC 2.4.7 & 2.4.11) */
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--p3-gold);
+  outline-offset: 3px;
+}
+
+/* Tactile Press Feedback + Tabular Numerals (Anti-Slop Cure 4 & 5) */
+button:not(:disabled):active,
+.p3-cta:active {
+  transform: scale(0.97);
+}
+.cal-num,
+.cal-time,
+.moon-days,
+.party-count,
+.p3-cmd-index,
+.p3-proj-counter,
+.ac-meter,
+.sp-meta strong,
+.gauge-row span {
+  font-variant-numeric: tabular-nums;
+}
+
 /* ==========================================================================
    WEBGL THREE.JS OCEAN HOST + SWITCHABLE BASE-GAME VIDEO
    ========================================================================== */
@@ -71,6 +130,12 @@ body.orgia-active #p3-app::after {
   inset: 0;
   z-index: 0;
   pointer-events: none;
+}
+
+.p3-webgl-fallback {
+  background:
+    radial-gradient(circle at 72% 18%, rgba(66, 204, 255, 0.32), transparent 52%),
+    linear-gradient(135deg, #04071a 0%, #0032b8 54%, #9e0026 100%);
 }
 
 .p3-legacy-video-wrap {
@@ -174,16 +239,21 @@ body.orgia-active #p3-app::after {
 .p3-back-blade:hover { background: var(--p3-crimson); color: var(--p3-white); transform: translate(-2px, -2px); }
 .p3-back-arrow { font-style: normal; font-size: 16px; }
 
-/* Authentic Sharp P3R Date & Moon Strip (Solid Ink — Zero Blurriness!) */
+/* Authentic Sharp P3R Date & Moon Strip (Antigravity Glassmorphism + Solid Contrast) */
 .p3-cal-strip {
   display: flex; align-items: center; gap: 14px;
   padding: 8px 18px 8px 24px;
-  background: var(--p3-ink);
+  border: 0;
+  color: inherit;
+  background: rgba(5, 10, 31, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
   border-bottom: 3px solid var(--p3-accent);
   clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%);
   cursor: pointer;
-  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.32);
-  transition: transform 0.2s ease;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32), 8px 8px 0 rgba(0, 0, 0, 0.32);
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .p3-cal-strip:hover { transform: translateY(-2px); }
 .p3-cal-left { transform: skewX(-8deg); text-align: right; }
@@ -320,11 +390,14 @@ body.orgia-active #p3-app::after {
   background: transparent;
   cursor: pointer;
   padding: 6px 36px 6px 24px;
-  outline: none;
   text-align: left;
   display: flex;
   align-items: center;
   isolation: isolate;
+}
+.p3-cmd-row:focus-visible {
+  outline: 3px solid var(--p3-gold);
+  outline-offset: 6px;
 }
 
 /* Framer Motion Shared-Layout Jagged Atlus Selection Blade */
@@ -439,10 +512,13 @@ body.orgia-active #p3-app::after {
   display: inline-flex;
   align-items: stretch;
   width: fit-content;
-  background: var(--p3-ink);
+  background: rgba(5, 10, 31, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
   border-left: 4px solid var(--p3-char-accent);
   clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38), 6px 6px 0 rgba(0, 0, 0, 0.35);
 }
 
 .p3-party-step {
@@ -504,7 +580,9 @@ body.orgia-active #p3-app::after {
   position: fixed;
   inset: 0;
   z-index: 600;
-  background: rgba(4, 7, 26, 0.82);
+  background: rgba(4, 7, 26, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -515,9 +593,10 @@ body.orgia-active #p3-app::after {
   width: min(1040px, 100%);
   max-height: 86dvh;
   overflow-y: auto;
-  background: var(--p3-ink);
+  background: rgba(5, 10, 31, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-top: 4px solid var(--p3-gold);
-  box-shadow: 16px 16px 0 var(--p3-crimson);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55), 16px 16px 0 var(--p3-crimson);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
   padding: 24px;
 }
@@ -615,6 +694,18 @@ body.orgia-active #p3-app::after {
   grid-template-columns: minmax(310px, 400px) minmax(0, 1fr);
   gap: clamp(18px, 2.8vw, 34px);
   align-items: start;
+  perspective: 1200px;
+}
+
+/* Antigravity Spatial Depth Elevation */
+.p3-spatial-card {
+  transform-style: preserve-3d;
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) {
+  .p3-spatial-card:hover {
+    transform: translateY(-3px) rotateX(0.8deg);
+  }
 }
 
 .p3-ink-block {
@@ -677,7 +768,7 @@ body.orgia-active #p3-app::after {
 .paper-head { border-bottom: 3px solid var(--p3-ink); padding-bottom: 14px; margin-bottom: 18px; }
 .paper-name { font-family: 'Anton', sans-serif; font-style: italic; font-size: clamp(44px, 5.5vw, 74px); line-height: 0.88; letter-spacing: 2px; }
 .paper-role { font-family: 'Bebas Neue', sans-serif; font-size: clamp(20px, 2.2vw, 27px); color: var(--p3-crimson); letter-spacing: 1.6px; margin-top: 6px; }
-.paper-bio { font-size: 16px; line-height: 1.68; color: #14224a; margin-bottom: 20px; }
+.paper-bio { font-size: 16px; line-height: 1.68; color: #14224a; margin-bottom: 20px; max-width: 68ch; }
 .paper-sec-title { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 1.6px; margin-bottom: 10px; }
 .paper-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 20px; }
 .paper-tag { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 15px; text-transform: uppercase; padding: 5px 13px; background: var(--p3-ink); color: var(--p3-gold); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
@@ -711,7 +802,7 @@ body.orgia-active #p3-app::after {
 .sp-meta strong { font-family: 'Anton', sans-serif; font-style: italic; font-size: 24px; color: var(--p3-white); }
 .sp-track { height: 9px; background: rgba(255, 255, 255, 0.14); transform: skewX(-18deg); overflow: hidden; margin-bottom: 14px; }
 .sp-fill { height: 100%; background: linear-gradient(90deg, var(--p3-crimson), var(--p3-accent)); }
-.sp-desc { font-size: 14.5px; line-height: 1.6; color: var(--p3-offwhite); margin-bottom: 14px; }
+.sp-desc { font-size: 14.5px; line-height: 1.6; color: var(--p3-offwhite); margin-bottom: 14px; max-width: 65ch; }
 .sp-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .sp-tag { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 3px 9px; background: var(--p3-ink); color: var(--p3-accent); }
 
@@ -759,7 +850,7 @@ body.orgia-active #p3-app::after {
 .pd-body { padding: 24px 26px 28px; }
 .pd-title { font-family: 'Anton', sans-serif; font-style: italic; font-size: clamp(28px, 3.6vw, 46px); line-height: 0.96; margin-bottom: 6px; }
 .pd-sub { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1.5px; color: var(--p3-accent); margin-bottom: 14px; }
-.pd-desc { font-size: 15px; line-height: 1.66; color: var(--p3-offwhite); margin-bottom: 20px; }
+.pd-desc { font-size: 15px; line-height: 1.66; color: var(--p3-offwhite); margin-bottom: 20px; max-width: 68ch; }
 .pd-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 14px; background: var(--p3-ink-2); border-left: 4px solid var(--p3-accent); margin-bottom: 22px; }
 .pd-meta-lbl { display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--p3-accent); margin-bottom: 8px; }
 .pd-pills { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -772,7 +863,7 @@ body.orgia-active #p3-app::after {
 .rn-title { font-family: 'Anton', sans-serif; font-style: italic; font-size: 32px; line-height: 1; }
 .rn-sub { font-family: 'Bebas Neue', sans-serif; font-size: 19px; opacity: 0.85; margin-top: 3px; }
 .p3-res-head { background: var(--p3-accent); color: var(--p3-ink); padding: 14px 18px; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); box-shadow: 10px 0 0 var(--p3-crimson); }
-.p3-res-head h3 { font-family: 'Anton', sans-serif; font-style: italic; font-size: 38px; line-height: 0.95; }
+.p3-res-head h2, .p3-res-head h3 { font-family: 'Anton', sans-serif; font-style: italic; font-size: 38px; line-height: 0.95; }
 .p3-res-head p { font-family: 'Bebas Neue', sans-serif; font-size: 20px; }
 .p3-res-rows { display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
 .p3-res-row { border: 0; width: 100%; text-align: left; cursor: pointer; padding: 12px 16px; background: var(--p3-ink-2); color: var(--p3-white); display: flex; justify-content: space-between; align-items: center; gap: 10px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
@@ -781,8 +872,8 @@ body.orgia-active #p3-app::after {
 .rr-meta { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--p3-offwhite); opacity: 0.85; }
 .rr-cta { font-family: 'Bebas Neue', sans-serif; font-size: 16px; padding: 5px 12px; background: var(--p3-white); color: var(--p3-crimson); white-space: nowrap; }
 .p3-res-detail { margin-top: 14px; padding: 14px 16px; background: var(--p3-ink-2); border-left: 4px solid var(--p3-crimson); }
-.p3-res-detail h4 { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--p3-accent); margin-bottom: 4px; }
-.p3-res-detail p { font-size: 14.5px; line-height: 1.55; }
+.p3-res-detail h3, .p3-res-detail h4 { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--p3-accent); margin-bottom: 4px; }
+.p3-res-detail p { font-size: 14.5px; line-height: 1.55; max-width: 68ch; }
 
 /* Social Links */
 .p3-socials-wrap { max-width: 1040px; margin: 0 auto; }
@@ -894,19 +985,22 @@ body.orgia-active #p3-app::after {
 }
 
 @media (max-width: 760px) {
-  :root { --hud-clearance: 114px; }
+  :root { --hud-clearance: 122px; }
 
   .p3-hud-top { padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 0; }
-  .p3-back-blade { height: 38px; padding: 0 14px 0 12px; font-size: 17px; }
+  .p3-back-blade { min-height: 44px; padding: 0 16px 0 14px; font-size: 17px; }
 
-  .p3-cal-strip { padding: 5px 10px 5px 14px; gap: 8px; }
+  .p3-cal-strip { min-height: 44px; padding: 6px 12px 6px 16px; gap: 8px; }
   .cal-num { font-size: 20px; }
   .cal-wk { font-size: 12px; padding: 1px 5px; }
   .cal-period { font-size: 11px; }
   .cal-time, .p3-moon-txt { display: none; }
   .p3-moon-orb { width: 22px; height: 22px; }
 
-  .p3-util-btn { padding: 4px 8px; font-size: 13px; }
+  .p3-util-btn { min-height: 40px; min-width: 40px; padding: 6px 10px; font-size: 13px; }
+  .p3-party-step { min-height: 44px; min-width: 44px; }
+  .p3-party-current { min-height: 44px; }
+  .p3-mini-btn { min-height: 44px; padding: 8px 12px; }
 
   .p3-char-stage { width: 96vw; left: 2%; opacity: 0.38; }
   .p3-char-main, .p3-char-shadow { width: 92vw; }
@@ -919,7 +1013,7 @@ body.orgia-active #p3-app::after {
   .p3-party-rail { left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); align-items: center; max-width: none; }
   .p3-char-subtitle { font-size: 12px; text-align: center; justify-content: center; }
 
-  .p3-cta { width: 100%; justify-content: center; }
+  .p3-cta { width: 100%; min-height: 44px; justify-content: center; }
   .sl-bar { padding: 0 16px; height: 84px; }
   .p3-sl-outer.is-active .sl-bar { height: 104px; }
   .sl-char { right: 76px; opacity: 0.25; }
@@ -927,5 +1021,22 @@ body.orgia-active #p3-app::after {
   .aoa-pose-wrap { width: 114vw; height: 74vh; right: -10%; bottom: 14%; }
   .aoa-quote-plate { left: 10px; right: 10px; max-width: none; bottom: 76px; padding: 10px 14px; }
   .aoa-ctrl-bar { left: 10px; right: 10px; justify-content: center; bottom: 14px; }
-  .aoa-ctrl-btn { font-size: 15px; padding: 7px 12px; }
+  .aoa-ctrl-btn { min-height: 44px; font-size: 15px; padding: 8px 14px; }
+}
+
+/* Reduced Motion Respect (WCAG SC 2.2.2, 2.3.1 & Antigravity Execution Constraints) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .p3-spatial-card:hover {
+    transform: none !important;
+  }
+  button:not(:disabled):active,
+  .p3-cta:active {
+    transform: none !important;
+  }
 }

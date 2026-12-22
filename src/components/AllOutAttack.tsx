@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { AOA_DATA, type AoaCharacter } from '../data/portfolioData';
 import { p3Audio } from '../lib/audio';
 
@@ -18,14 +18,24 @@ export const AllOutAttack: React.FC<AllOutAttackProps> = ({
   onSwitchChar,
   onClose
 }) => {
+  const prefersReducedMotion = useReducedMotion();
   const [phase, setPhase] = useState<AoaPhase>('cutin');
   const [flash, setFlash] = useState(false);
   const [runKey, setRunKey] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const data = AOA_DATA[character];
 
   useEffect(() => {
     if (!open) return;
+
+    if (prefersReducedMotion) {
+      // WCAG SC 2.3.1 & SC 2.2.2: skip rapid rush/flash-bang for reduced-motion users
+      setPhase('finisher');
+      setFlash(false);
+      p3Audio.playSelect();
+      return;
+    }
 
     setPhase('cutin');
     setFlash(false);
@@ -55,7 +65,13 @@ export const AllOutAttack: React.FC<AllOutAttackProps> = ({
     return () => {
       [t1, t2, t3, t4, t5, t6].forEach((t) => window.clearTimeout(t));
     };
-  }, [open, character, runKey]);
+  }, [open, character, runKey, prefersReducedMotion]);
+
+  useEffect(() => {
+    if (open && phase === 'finisher') {
+      closeBtnRef.current?.focus();
+    }
+  }, [open, phase]);
 
   // Stage 2: High-Speed Tactical Rush Canvas Animation
   useEffect(() => {
@@ -160,6 +176,7 @@ export const AllOutAttack: React.FC<AllOutAttackProps> = ({
             }
           }}
           role="dialog"
+          aria-modal="true"
           aria-label="All-Out Attack Finisher"
         >
           {/* STAGE 1: Glass Eye Cut-In */}
@@ -288,6 +305,7 @@ export const AllOutAttack: React.FC<AllOutAttackProps> = ({
                   REPLAY
                 </button>
                 <button
+                  ref={closeBtnRef}
                   type="button"
                   className="aoa-ctrl-btn ctrl-close"
                   onMouseEnter={() => p3Audio.playHover()}
