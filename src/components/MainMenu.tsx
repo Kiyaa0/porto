@@ -171,9 +171,11 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               alt={member.fullName}
               className="p3-char-main"
               style={{
-                transform: `translate3d(calc(-50% + ${parallax.x * 14}px), ${parallax.y * 8}px, 0)`
+                transform: `translate3d(calc(-50% + ${parallax.x * 14}px), ${parallax.y * 8}px, 0)`,
+                filter: `drop-shadow(0 22px 44px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 22px ${member.accent}44)`
               }}
             />
+            <div className="p3-char-caustic" aria-hidden="true" />
           </motion.div>
         </AnimatePresence>
       </motion.div>
@@ -204,7 +206,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 scale: arcScale
               }}
               whileTap={{ scale: isActive ? 1.05 : 0.96 }}
-              transition={{ type: 'spring', stiffness: 460, damping: 26, mass: 0.85 }}
+              transition={{ type: 'spring', stiffness: 620, damping: 32, mass: 0.7 }}
               onFocus={() => {
                 if (activeMenuIndex !== idx) {
                   p3Audio.playHover();
@@ -275,16 +277,8 @@ export const MainMenu: React.FC<MainMenuProps> = ({
         })}
       </nav>
 
-      {/* Bottom-Left: Sleek Minimalist Atlus Party Switcher (ZERO SLOP!) */}
+      {/* Bottom-Left: Ultra-Minimal In-Game Party Switcher */}
       <div className="p3-party-rail">
-        <p className="p3-char-subtitle">
-          <span className="p3-sub-accent" style={{ color: member.accent }}>
-            {member.code}
-          </span>
-          <span className="p3-sub-sep">//</span>
-          <span>{member.quote}</span>
-        </p>
-
         <div className="p3-party-bar">
           <button
             type="button"

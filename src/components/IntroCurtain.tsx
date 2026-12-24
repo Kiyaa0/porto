@@ -62,11 +62,11 @@ export const IntroCurtain: React.FC<IntroCurtainProps> = ({ onDismiss }) => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
       >
-        <p className="p3-intro-memento">EPISODE AIGIS : THE ANSWER // MEMENTO MORI</p>
-        <h1 id="p3-intro-title" className="p3-intro-title" data-text="RIZKI // PORTFOLIO">
-          RIZKI // PORTFOLIO
+        <p className="p3-intro-memento">EPISODE AIGIS // THE ANSWER</p>
+        <h1 id="p3-intro-title" className="p3-intro-title" data-text="RIZKI">
+          RIZKI
         </h1>
-        <p className="p3-intro-sub">ABYSS OF TIME &bull; FULL-STACK ENGINEERING &amp; MOTION UI</p>
+        <p className="p3-intro-sub">PORTFOLIO</p>
         <motion.button
           ref={ctaRef}
           type="button"
@@ -80,7 +80,7 @@ export const IntroCurtain: React.FC<IntroCurtainProps> = ({ onDismiss }) => {
           }}
         >
           <span className="p3-intro-btn-bg" />
-          <span className="p3-intro-btn-text">DIVE INTO THE ABYSS</span>
+          <span className="p3-intro-btn-text">PRESS ENTER</span>
         </motion.button>
       </motion.div>
     </motion.div>
